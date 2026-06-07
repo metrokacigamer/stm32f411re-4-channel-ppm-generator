@@ -45,6 +45,7 @@
 static volatile uint32_t high_ticks = 0;
 static volatile uint32_t period_ticks = 0;
 uint32_t count = 0;
+uint32_t period;
 
 void tim2_pwm_in_init_2(void)
 {
@@ -179,6 +180,39 @@ float pwm_get_frequency(void)
     return tim_clk/(float)period_ticks;
 }
 
+void tim2_toggle_pwm_out_init(uint32_t period_t, uint32_t initial_duty)
+{
+	period = period_t;
+	RCC->APB1ENR |= TIM2EN;//enable tim2
+	RCC->AHB1ENR |= GPIOAEN;//enable GPIOA
+
+	GPIOA->MODER |= (1U << 11);// A5
+	GPIOA->MODER &= ~(1U << 10);//A5
+
+	GPIOA->AFR[0] &= ~(0xFU << 4 * 5);
+	GPIOA->AFR[0] |= (AF1 << 4 * 5);//AF1
+
+    TIM2->CCMR1 &= ~(7U << 4);
+    TIM2->CCMR1 |= 3U << 4;
+
+	TIM2->CR1 |= ARPE;
+	TIM2->CCER |= CC1E;
+
+	if(TIM2->PSC != 15)
+	{
+		TIM2->PSC = 15;//15+1 -- 1MHZ
+		TIM2->EGR |= UG;//set UG
+	}
+
+    TIM2->DIER |= TIM_DIER_CC1IE;
+
+    NVIC_EnableIRQ(TIM2_IRQn);
+
+	TIM2->CCR1 = TIM2->CNT + initial_duty;//0 -- default
+
+	TIM2->CR1 |= CEN;
+}
+
 void tim2_pwm_out_init(uint32_t period, uint32_t initial_duty)
 {
 	RCC->APB1ENR |= TIM2EN;//enable tim2
@@ -240,7 +274,7 @@ void tim2_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint
 {
 	uint32_t duty_value = duty - duty_min;
 	uint32_t duty_adjusted = min + (duty_value * (max-min))/duty_max;
-	TIM2->CCR1 = ((TIM2->ARR+1) * duty_adjusted)/(TIM2->ARR+1);
+	TIM2->CCR1 = TIM2->CNT + ((period) * duty_adjusted)/(period);
 }
 
 uint32_t tim5_cnt_val(void)

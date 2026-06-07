@@ -17,6 +17,7 @@ uint32_t frequency;
 uint32_t high_time;
 
 uint32_t last_count = 0;
+uint8_t active = 0;
 
 int iteration = 0;
 int main(void)
@@ -26,9 +27,25 @@ int main(void)
 
 	ppm_tx_init();
 	ppm_rx_init();
+	tim2_toggle_pwm_out_init(4000, 2000);
 
 	while(1)
 	{
+//		if(cc1_int = 1)
+//		{
+//			cc1_int = 0;
+//			if(active)
+//			{
+////				printf("from cc1\n\r");
+//				tim2_pwm_duty_set(channels[0], 1000, 1800, 1000, 2000);
+//				active = 0;
+//			}
+//			else
+//			{
+//				tim2_pwm_duty_set(2800 - channels[0], 1000, 1800, 2000, 3000);
+//				active = 1;
+//			}
+//		}
 
 		if(frame_ready)
 		{
