@@ -30,25 +30,27 @@ int main(void)
 	while(1)
 	{
 
-//		if(frame_ready)
-//		{
-//			frame_ready = 0;
-		printf("frame_count=%u CNT0=%lu, CNT1=%lu, CNT2=%lu, CNT3=%lu\r\n",
-			   frame_ready,
-			   timer_values[0],timer_values[1],timer_values[2],timer_values[3]);
+		if(frame_ready)
+		{
+			frame_ready = 0;
+//			printf("frame_count=%u CNT0=%lu, CNT1=%lu, CNT2=%lu, CNT3=%lu\r\n",
+//				   frame_ready,
+//				   timer_values[0],timer_values[1],timer_values[2],timer_values[3]);
+//
+//
+//			printf("CCRV0=%lu, CCRV1=%lu, CCRV2=%lu, CCRV3=%lu\r\n",
+//				   ccr_values[0],ccr_values[1],ccr_values[2],ccr_values[3]);
+//			printf("CNT=%lu CCR2=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
+//						   TIM2->CNT,
+//						   TIM2->CCR2,
+//						   TIM2->SR,
+//						   TIM2->DIER,
+//						   TIM2->CR1,
+//						   TIM2->PSC);
+//			systickDelayMs(1000);
+			printf("ch 1 - %lu, ch2 - %lu, ch3 - %lu, ch4 - %lu \n\r", channels[0], channels[1], channels[2], channels[3]);
 
-
-		printf("CCRV0=%lu, CCRV1=%lu, CCRV2=%lu, CCRV3=%lu\r\n",
-			   ccr_values[0],ccr_values[1],ccr_values[2],ccr_values[3]);
-		printf("CNT=%lu CCR2=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
-				       TIM2->CNT,
-				       TIM2->CCR2,
-				       TIM2->SR,
-				       TIM2->DIER,
-				       TIM2->CR1,
-					   TIM2->PSC);
-		systickDelayMs(1000);
-//		}
+		}
 //		printf("CNT=%lu CCR2=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
 //		       TIM5->CNT,
 //		       TIM5->CCR2,
@@ -59,7 +61,7 @@ int main(void)
 //		printf("PPM=%lu\r\n",
 //		       ppm_values[0]);
 
-//		printf("ppm 1 - %lu, ppm 2 - %lu, ppm 3 - %lu, ppm 4 - %lu\n\r", ppm_values[0], ppm_values[1], ppm_values[2], ppm_values[3]);
+		printf("ppm 1 - %lu, ppm 2 - %lu, ppm 3 - %lu, ppm 4 - %lu\n\r", ppm_values[0], ppm_values[1], ppm_values[2], ppm_values[3]);
 
 
 	//	send PPM
