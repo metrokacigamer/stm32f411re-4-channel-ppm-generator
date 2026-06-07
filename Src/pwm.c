@@ -204,6 +204,31 @@ void tim2_pwm_out_init(uint32_t period, uint32_t initial_duty)
 	TIM2->CR1 |= CEN;
 }
 
+void tim5_pwm_out_init(uint32_t period, uint32_t initial_duty)
+{
+	RCC->APB1ENR |= TIM5EN;//enable tim2
+	RCC->AHB1ENR |= GPIOAEN;//enable GPIOA
+
+	GPIOA->MODER |= (1U << 3);// A1
+	GPIOA->MODER &= ~(1U << 2);//A1
+
+	GPIOA->AFR[0] &= ~(0xFU << 4 * 1);
+	GPIOA->AFR[0] |= (AF2 << 4 * 1);//AF1
+
+	TIM5->PSC = 15;//15+1 -- 1MHZ
+	TIM5->ARR = period - 1;//4000 -- default
+	TIM5->CCR2 = initial_duty;//0 -- default
+	TIM5->CCMR1 |= (1U << 6 | 1U << 5) << 8;//
+	TIM5->CCMR1 &= ~((1U << 4) << 8);
+	TIM5->CCMR1 |= OC2PE;
+	TIM5->CR1 |= ARPE;
+	TIM5->CCER |= CC2E;
+
+	TIM5->EGR |= UG;//set UG
+
+	TIM5->CR1 |= CEN;
+}
+
 void tim5_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint32_t min, uint32_t max)
 {
 	uint32_t duty_value = duty - duty_min;

@@ -34,8 +34,8 @@ volatile uint32_t ccr_values[4];
 #define CC1E						(1U << 0)
 
 #define CC3E						(1U << 8)
-#define CC3S_1 						(1U << 1)
-#define CC3S_0 						(1U << 0)
+#define CC1S_1 						(1U << 1)
+#define CC1S_0 						(1U << 0)
 volatile uint8_t ppm_index = 0;
 volatile uint32_t frame_sum = 0;
 
@@ -79,11 +79,11 @@ void ppm_rx_init(void)
 	TIM2->ARR = 0xFFFFFFFF;
 
 	//CC1S = 01, IC1 input = TI1
-	TIM2->CCMR2 |= CC3S_0; //
-	TIM2->CCMR2 &= ~CC3S_1; //
-	TIM2->CCER &= ~((1U << 1 | 1U << 3) << 8);
+	TIM2->CCMR1 |= CC1S_0; //
+	TIM2->CCMR1 &= ~CC1S_1; //
+	TIM2->CCER &= ~(1U << 1 | 1U << 3);//CC1P | CC1NP
 
-	TIM2->DIER |= TIM_DIER_CC3IE;
+	TIM2->DIER |= TIM_DIER_CC1IE;
 	//SMCR - input trigger on T1FP1
 //	TIM2->SMCR &= ~(1U << 4 | 1U << 5 | 1U << 6);
 //	TIM2->SMCR |= 1U<<4 | 1U<<6;
@@ -94,19 +94,19 @@ void ppm_rx_init(void)
 
 	NVIC_EnableIRQ(TIM2_IRQn);
 
-	//PA2 mode = AF. AFRL0 = AF1;
-	GPIOA->MODER |= 1U << 5;
-	GPIOA->MODER &= ~(1U << 4);
+	//PA0 mode = AF. AFRL0 = AF1;
+	GPIOA->MODER &= ~(3U << 0);
+	GPIOA->MODER |= 2U << 0;
 
-	GPIOA->AFR[0] &= ~(0xFU << 4 * 2);
-	GPIOA->AFR[0] |= AF1 << 4 * 2;
+	GPIOA->AFR[0] &= ~(0xFU << 4 * 0);
+	GPIOA->AFR[0] |= AF1 << 4 * 0;
 
-	GPIOA->PUPDR |= (1U << 1) << 2 * 2;
-	GPIOA->PUPDR &= ~((1U << 0) << 2 * 2);
-	//Turn on CC3E
-	TIM2->CCER |= CC3E;
+	GPIOA->PUPDR |= (1U << 1) << 2 * 0;
+	GPIOA->PUPDR &= ~((1U << 0) << 2 * 0);
+	//Turn on CC1E
+	TIM2->CCER |= CC1E;
 
-    TIM2->EGR = TIM_EGR_UG;
+    TIM2->EGR |= TIM_EGR_UG;
 	TIM2->CR1 |= CEN;
 }
 
@@ -119,6 +119,11 @@ void TIM2_IRQHandler(void)
 {
 	if(TIM2->SR & TIM_SR_CC3IF) //CH3
 	{
+
+		frame_ready = 1;
+		timer_values[0] = TIM2->CNT;//for debugging
+		ccr_values[0] = TIM2->CCR2;//for debugging
+
 		TIM2->SR &= ~TIM_SR_CC3IF;
 		uint32_t now = TIM2->CCR3;
 		uint32_t diff = now - last_capture;
@@ -128,14 +133,24 @@ void TIM2_IRQHandler(void)
 		{
 			if(ch_index < CHANNELS)
 			{
+
+				timer_values[1] = TIM2->CNT;//for debugging
+				ccr_values[1] = TIM2->CCR2;//for debugging
+
 				channels[ch_index++] = diff;
 			}
 		}
 		else
 		{
+
+			timer_values[2] = TIM2->CNT;//for debugging
+			ccr_values[2] = TIM2->CCR2;//for debugging
+
 			if(ch_index == CHANNELS)
 			{
-				frame_ready = 1;
+				timer_values[3] = TIM2->CNT;//for debugging
+				ccr_values[3] = TIM2->CCR2;//for debugging
+
 			}
 			ch_index = 0;
 		}
@@ -159,18 +174,28 @@ void TIM5_IRQHandler(void)
 {
 	if(TIM5->SR & TIM_SR_CC2IF)
     {
+//		frame_ready++; //for debugging
     	TIM5->SR &= ~TIM_SR_CC2IF;
     	static uint8_t state = 0;
         if (state == 0)
         {
-        // 		capture high time and set the pin,
-        // 		set compare register to count + pulse, set state = 1;
+//        	timer_values[0] = TIM5->CNT;//for debugging
+//        	ccr_values[0] = TIM5->CCR2;//for debugging
+
+//capture high time and set the pin,
+//set compare register to count + pulse, set state = 1;
         	GPIOA->ODR |= 1U << 1;
 			TIM5->CCR2 = TIM5->CNT + PULSE;
+
+//        	ccr_values[1] = TIM5->CCR2; //debugging
+//        	timer_values[1] = TIM5->CNT; //debugging
+
 			state = 1;
         }
         else
         {
+//        	ccr_values[2] = TIM5->CCR2;//debug
+//        	timer_values[2] = TIM5->CNT;//debug
 			GPIOA->ODR &= ~(1U << 1);
 			if(ppm_index < CHANNELS)
 			{
@@ -178,6 +203,9 @@ void TIM5_IRQHandler(void)
 				frame_sum += ppm_values[ppm_index];
 				TIM5->CCR2 = TIM5->CCR2 + ppm_values[ppm_index] - PULSE;
 				ppm_index++;
+
+//	        	ccr_values[3] = TIM5->CCR2;//debug
+//	        	timer_values[3] = TIM5->CNT;//debug
 			}
 			else
 			{
@@ -185,12 +213,11 @@ void TIM5_IRQHandler(void)
 				frame_sum = 0;
 				ppm_index = 0;
 				ppm_set_values();
+
+//	        	ccr_values[4] = TIM5->CCR2;//debug
+//	        	timer_values[4] = TIM5->CNT;//debug
 			}
 			state = 0;
-//		    printf("from state=1: \n\rcnt1 - %d, cnt2 - %d, cnt3- %d, cnt4 - %d, ",
-//		    		(int)now,(int)CNT_2,(int)CNT_3,(int)CNT_4);
-//			uint32_t CNT_5 = TIM5->CNT;
-//			printf("cnt5 - %d \n\r",(int)CNT_5);
         }
     }
 }
