@@ -23,6 +23,7 @@
  * */
 
 #define GPIOAEN				(1U<<0)
+#define GPIOCEN				(1U<<2)
 
 #define TIM2EN				(1U << 0)
 
@@ -41,8 +42,12 @@
 #define AF1					(0x1U)
 
 #define	ARPE				(1U << 7)
+
 #define OC2PE				(1U << 11)
 #define OC1PE				(1U << 3)
+
+#define OC4PE				(1U << 11)
+#define OC3PE				(1U << 3)
 
 static volatile uint32_t high_ticks = 0;
 static volatile uint32_t period_ticks = 0;
@@ -238,6 +243,100 @@ void tim2_pwm_out_init(uint32_t period, uint32_t initial_duty)
 	TIM2->EGR |= UG;//set UG
 
 	TIM2->CR1 |= CEN;
+}
+
+
+void tim3_gpioc_4channel_pwm_out_init(uint32_t period, uint32_t initial_duty)
+{
+	RCC->APB1ENR |= TIM3EN;//enable tim2
+	RCC->AHB1ENR |= GPIOCEN;//enable GPIOA
+	//PC6-9 MODER 10; AF2
+	GPIOC->MODER &= ~(3U << 2 * 6);//C6
+	GPIOC->MODER |= (2U << 2 * 6);// C6
+
+	GPIOC->MODER &= ~(3U << 2 * 7);//C7
+	GPIOC->MODER |= (2U << 2 * 7);// C7
+
+	GPIOC->MODER &= ~(3U << 2 * 8);//C8
+	GPIOC->MODER |= (2U << 2 * 8);// C8
+
+	GPIOC->MODER &= ~(3U << 2 * 9);//C9
+	GPIOC->MODER |= (2U << 2 * 9);// C9
+
+	GPIOC->AFR[0] &= ~(0xFU << 4 * 6);//C6
+	GPIOC->AFR[0] |= (AF2 << 4 * 6);//AF2
+
+	GPIOC->AFR[0] &= ~(0xFU << 4 * 7);//C7
+	GPIOC->AFR[0] |= (AF2 << 4 * 7);//AF2
+
+	GPIOC->AFR[1] &= ~(0xFU << 4 * (8 - 8));//C8
+	GPIOC->AFR[1] |= (AF2 << 4 * (8 - 8));//AF2
+
+	GPIOC->AFR[1] &= ~(0xFU << 4 * (9 - 8));//C9
+	GPIOC->AFR[1] |= (AF2 << 4 * (9 - 8));//AF2
+
+	TIM3->PSC = 15;//15+1 -- 1MHZ
+	TIM3->ARR = period - 1;//4000 -- default
+
+	TIM3->CCR1 = initial_duty;//0 -- default
+	TIM3->CCR2 = initial_duty;//0 -- default
+	TIM3->CCR3 = initial_duty;//0 -- default
+	TIM3->CCR4 = initial_duty;//0 -- default
+
+	TIM3->CCMR1 &= ~(7U << 4);
+	TIM3->CCMR1 |= (6U << 4);//
+	TIM3->CCMR1 |= OC1PE;
+
+	TIM3->CCMR1 &= ~(7U << (4 + 8));
+	TIM3->CCMR1 |= (6U << (4 + 8));//
+	TIM3->CCMR1 |= OC2PE;
+
+	TIM3->CCMR2 &= ~(7U << 4);
+	TIM3->CCMR2 |= (6U << 4);//
+	TIM3->CCMR2 |= OC3PE;
+
+	TIM3->CCMR2 &= ~(7U << (4 + 8));
+	TIM3->CCMR2 |= (6U << (4 + 8));//
+	TIM3->CCMR2 |= OC4PE;
+
+	TIM3->CR1 |= ARPE;
+
+	TIM3->CCER |= CC1E;
+	TIM3->CCER |= CC1E << 4;//CC2E
+	TIM3->CCER |= CC1E << 8;//CC3E
+	TIM3->CCER |= CC1E << 12;//CC4E
+
+	TIM3->EGR |= UG;//set UG
+
+	TIM3->CR1 |= CEN;
+}
+
+void tim3_gpioc6_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint32_t min, uint32_t max)
+{
+	uint32_t duty_value = duty - duty_min;
+	uint32_t duty_adjusted = min + (duty_value * (max-min))/duty_max;
+	TIM3->CCR1 = ((TIM3->ARR + 1) * duty_adjusted)/(TIM3->ARR + 1);
+}
+
+void tim3_gpioc7_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint32_t min, uint32_t max)
+{
+	uint32_t duty_value = duty - duty_min;
+	uint32_t duty_adjusted = min + (duty_value * (max-min))/duty_max;
+	TIM3->CCR2 = ((TIM3->ARR + 1) * duty_adjusted)/(TIM3->ARR + 1);
+}
+
+void tim3_gpioc8_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint32_t min, uint32_t max)
+{
+	uint32_t duty_value = duty - duty_min;
+	uint32_t duty_adjusted = min + (duty_value * (max-min))/duty_max;
+	TIM3->CCR3 = ((TIM3->ARR + 1) * duty_adjusted)/(TIM3->ARR + 1);
+}
+
+void tim3_gpioc9_pwm_duty_set(uint32_t duty, uint32_t duty_min, uint32_t duty_max, uint32_t min, uint32_t max)
+{
+	uint32_t duty_value = duty - duty_min;
+	uint32_t duty_adjusted = min + (duty_value * (max-min))/duty_max;
+	TIM3->CCR4 = ((TIM3->ARR + 1) * duty_adjusted)/(TIM3->ARR + 1);
 }
 
 void tim3_pwm_out_init(uint32_t period, uint32_t initial_duty)
