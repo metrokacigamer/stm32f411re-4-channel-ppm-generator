@@ -89,13 +89,6 @@ void ppm_rx_init(void)
 	TIM5->CCER &= ~(1U << 1 | 1U << 3);//CC1P | CC1NP
 
 	TIM5->DIER |= TIM_DIER_CC1IE;
-	//SMCR - input trigger on T1FP1
-//	TIM2->SMCR &= ~(1U << 4 | 1U << 5 | 1U << 6);
-//	TIM2->SMCR |= 1U<<4 | 1U<<6;
-//	TIM2->SMCR &= ~(1U<<5);
-//
-//	TIM2->SMCR &= ~(1U << 2 | 1U << 1 | 1U << 0);
-//	TIM2->SMCR |= 1U<<2;
 
 	NVIC_EnableIRQ(TIM5_IRQn);
 
@@ -124,9 +117,6 @@ void TIM5_IRQHandler(void)
 {
 	if(TIM5->SR & TIM_SR_CC1IF) //CH3
 	{
-//		timer_values[0] = TIM5->CNT;//for debugging
-//		ccr_values[0] = TIM5->CCR1;//for debugging
-
 		TIM5->SR &= ~TIM_SR_CC3IF;
 		uint32_t now = TIM5->CCR1;
 		uint32_t diff = now - last_capture;
@@ -136,23 +126,13 @@ void TIM5_IRQHandler(void)
 		{
 			if(ch_index < CHANNELS)
 			{
-
-//				timer_values[1] = TIM5->CNT;//for debugging
-//				ccr_values[1] = TIM5->CCR1;//for debugging
-
 				channels[ch_index++] = diff;
 			}
 		}
 		else
 		{
-
-//			timer_values[2] = TIM5->CNT;//for debugging
-//			ccr_values[2] = TIM5->CCR1;//for debugging
-
 			if(ch_index == CHANNELS)
 			{
-//				timer_values[3] = TIM5->CNT;//for debugging
-//				ccr_values[3] = TIM5->CCR1;//for debugging
 				frame_ready = 1;
 			}
 			ch_index = 0;
@@ -175,53 +155,26 @@ uint16_t adc_to_ppm(uint16_t adc)
 
 void TIM2_IRQHandler(void)
 {
-//	if (TIM2->SR & TIM_SR_CC1IF)
-//	{
-//		TIM2->SR &= ~TIM_SR_CC1IF;
-////		if(cc1_int)
-////		{
-////			TIM2->CCR1 += channels[0];
-////			cc1_int = 0;
-////		}
-////		else
-////		{
-////			TIM2->CCR1 += 4000 - channels[0];
-////			cc1_int = 1;
-////		}
-//		cc1_int = 1;
-//	}
 	if(TIM2->SR & TIM_SR_CC2IF)
     {
-//		frame_ready++; //for debugging
     	TIM2->SR &= ~TIM_SR_CC2IF;
     	static uint8_t state = 0;
         if (state == 0)
         {
-//        	timer_values[0] = TIM5->CNT;//for debugging
-//        	ccr_values[0] = TIM5->CCR2;//for debugging
-
 //capture high time,
 //set compare register to count + pulse, set state = 1;
 			TIM2->CCR2 += PULSE;
-
-//        	ccr_values[1] = TIM5->CCR2; //debugging
-//        	timer_values[1] = TIM5->CNT; //debugging
 
 			state = 1;
         }
         else
         {
-        	//        	ccr_values[2] = TIM5->CCR2;//debug
-//        	timer_values[2] = TIM5->CNT;//debug
 			if(ppm_index < CHANNELS)
 			{
 
 				frame_sum += ppm_values[ppm_index];
 				TIM2->CCR2 += ppm_values[ppm_index] - PULSE;
 				ppm_index++;
-
-//	        	ccr_values[3] = TIM5->CCR2;//debug
-//	        	timer_values[3] = TIM5->CNT;//debug
 			}
 			else
 			{
@@ -229,9 +182,6 @@ void TIM2_IRQHandler(void)
 				frame_sum = 0;
 				ppm_index = 0;
 				ppm_set_values();
-
-//	        	ccr_values[4] = TIM5->CCR2;//debug
-//	        	timer_values[4] = TIM5->CNT;//debug
 			}
 			state = 0;
         }

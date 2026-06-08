@@ -67,24 +67,8 @@ void tim2_pwm_in_init_2(void)
 	TIM2->CCMR1 |= 1U<<0;//
 	TIM2->CCMR1 &= ~(1U<<1);//
 
-	//CC2S = 10, IC2 input = TI1
-//	TIM2->CCMR1 &= ~(1U << 8);
-//	TIM2->CCMR1 |= 1U << 9;
-
 	//T1FP1 00 - value capture on Rising Edge
 	TIM2->CCER |= (1U << 1 | 1U << 3);
-
-	//T1FP1 01 - value capture on Falling Edge
-//	TIM2->CCER |= 1U<<5;
-//	TIM2->CCER &= ~(1U<<7);
-
-	//SMCR - input trigger on T1FP1
-//	TIM2->SMCR &= ~(1U << 4 | 1U << 5 | 1U << 6);
-//	TIM2->SMCR |= 1U<<4 | 1U<<6;
-//	TIM2->SMCR &= ~(1U<<5);
-//
-//	TIM2->SMCR &= ~(1U << 2 | 1U << 1 | 1U << 0);
-//	TIM2->SMCR |= 1U<<2;
 
 	//PA0 mode = AF. AFRL0 = AF1;
 	GPIOA->MODER |= 1U << 1;
@@ -93,9 +77,8 @@ void tim2_pwm_in_init_2(void)
 	GPIOA->AFR[0] &= ~(0xFU << 0);
 	GPIOA->AFR[0] |= 1U << 0;
 
-	//Turn on CC1E CC2E
+	//Turn on CC1E
 	TIM2->CCER |= CC1E;
-//	TIM2->CCER |= CC2E;
 
 	TIM2->CR1 |= CEN;
 }
