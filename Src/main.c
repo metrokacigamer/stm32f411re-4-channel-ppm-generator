@@ -27,7 +27,7 @@ int main(void)
 
 	ppm_tx_init();
 	ppm_rx_init();
-	tim2_toggle_pwm_out_init(4000, 2000);
+	tim3_pwm_out_init(4000, 2000);
 
 	while(1)
 	{
@@ -37,12 +37,12 @@ int main(void)
 //			if(active)
 //			{
 ////				printf("from cc1\n\r");
-//				tim2_pwm_duty_set(channels[0], 1000, 1800, 1000, 2000);
+//				tim3_pwm_duty_set(channels[0], 1000, 1800, 1000, 2000);
 //				active = 0;
 //			}
 //			else
 //			{
-//				tim2_pwm_duty_set(2800 - channels[0], 1000, 1800, 2000, 3000);
+//				tim3_pwm_duty_set(2800 - channels[0], 1000, 1800, 2000, 3000);
 //				active = 1;
 //			}
 //		}
@@ -65,20 +65,29 @@ int main(void)
 //						   TIM2->CR1,
 //						   TIM2->PSC);
 //			systickDelayMs(1000);
+			tim3_pwm_duty_set(channels[0], 1000, 1800, 50, 3800);
 			printf("ch 1 - %lu, ch2 - %lu, ch3 - %lu, ch4 - %lu \n\r", channels[0], channels[1], channels[2], channels[3]);
 
 		}
-//		printf("CNT=%lu CCR2=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
+//		printf("TIM 2 CNT=%lu CCR2=%lu CCR1=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
+//		       TIM2->CNT,
+//		       TIM2->CCR2,
+//		       TIM2->CCR1,
+//		       TIM2->SR,
+//		       TIM2->DIER,
+//		       TIM2->CR1,
+//			   TIM2->PSC);
+//
+//		printf("TIM 5 CNT=%lu CCR2=%lu SR=%04lx DIER=%04lx CR1=%04lx PSC = %lu\r\n",
 //		       TIM5->CNT,
-//		       TIM5->CCR2,
+//		       TIM5->CCR1,
 //		       TIM5->SR,
 //		       TIM5->DIER,
 //		       TIM5->CR1,
 //			   TIM5->PSC);
-//		printf("PPM=%lu\r\n",
-//		       ppm_values[0]);
-
+//
 		printf("ppm 1 - %lu, ppm 2 - %lu, ppm 3 - %lu, ppm 4 - %lu\n\r", ppm_values[0], ppm_values[1], ppm_values[2], ppm_values[3]);
+
 
 
 	//	send PPM

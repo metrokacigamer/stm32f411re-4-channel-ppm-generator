@@ -175,20 +175,21 @@ uint16_t adc_to_ppm(uint16_t adc)
 
 void TIM2_IRQHandler(void)
 {
-	if (TIM2->SR & TIM_SR_CC1IF)
-	{
-		TIM2->SR &= ~TIM_SR_CC1IF;
-		if(cc1_int)
-		{
-			TIM2->CCR1 += channels[0];
-			cc1_int = 0;
-		}
-		else
-		{
-			TIM2->CCR1 += 4000 - channels[0];
-			cc1_int = 1;
-		}
-	}
+//	if (TIM2->SR & TIM_SR_CC1IF)
+//	{
+//		TIM2->SR &= ~TIM_SR_CC1IF;
+////		if(cc1_int)
+////		{
+////			TIM2->CCR1 += channels[0];
+////			cc1_int = 0;
+////		}
+////		else
+////		{
+////			TIM2->CCR1 += 4000 - channels[0];
+////			cc1_int = 1;
+////		}
+//		cc1_int = 1;
+//	}
 	if(TIM2->SR & TIM_SR_CC2IF)
     {
 //		frame_ready++; //for debugging
